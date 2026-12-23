@@ -20,6 +20,11 @@ const (
 	EventPathUp   = "path_up"   // the tunnel rejoined; ["transport"] (possibly new), ["outage_ms"]
 	EventPathLost = "path_lost" // rejoin gave up; the tunnel and its adb stream are gone; ["reason"], ["outage_ms"]
 
+	// Tunnel sessions (v1.1.1), one per adb connection, emitted by both the
+	// desktop and the device. Fields["session_id"] joins the two sides.
+	EventSessionOpen  = "session_open"  // an adb session started; ["transport"] (lan | relay-*), ["kind"]
+	EventSessionClose = "session_close" // that adb session ended; ["reason"]: closed, peer_closed, path_lost, ...
+
 	// Session termination (v1.1.0), followed by session_down.
 	EventSessionExpired = "session_expired" // corporate max_session_seconds reached; re-authenticate to reconnect
 	EventPeerClosed     = "peer_closed"     // the device ended the session; ["peer_reason"], e.g. ended_on_device
