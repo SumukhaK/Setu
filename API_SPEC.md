@@ -186,7 +186,9 @@ type Event struct {
 | `adbd_endpoint` | `addr` | Device side: adbd discovered |
 | `adbd_unreachable` | `reason` | Device side: Wireless debugging is off or unreachable |
 | `session_open` | `session_id`, `peer_label`, `transport`, `kind` | 1.1.0, device side. A desktop opened a session. `peer_label` is the desktop's `--label`, else the corporate user, else `desktop-<key fingerprint>`. `kind` is `adb` or `adb-pair` |
+| `session_open` | `session_id`, `device_id`, `transport`, `kind` | 1.1.1, desktop side. An adb connection started a session; `transport` (`lan`, `relay-tcp`, `relay-ws` or `relay-wss`) says which path it starts on. `session_id` matches the device's `session_open`. Path events follow only if that path later breaks |
 | `session_close` | `session_id`, `reason` | 1.1.0, device side. `reason` is `closed`, `peer_closed`, `path_lost`, `ended_on_device` or `session_expired` |
+| `session_close` | `session_id`, `device_id`, `reason` | 1.1.1, desktop side. That adb session ended. `reason` is `closed`, `peer_closed`, `path_lost` or the reason this side closed it |
 | `command_result` | `cmd`, `session_id`, `ok`, `error?` | 1.1.0, device side, `--control-stdin` only |
 | `error` | `reason` | CLI only: fatal error before exit |
 

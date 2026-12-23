@@ -380,6 +380,10 @@ func (a *desktopAgent) serveADB(conn net.Conn, id, lan string, params initiatorP
 	}
 	t := newTunnel(sc, accelerate(local), true)
 	t.observe(path, a.events)
+	// session_open / session_close mirror the device side, so the desktop
+	// says which path (lan or a relay) each adb session starts on. Path
+	// events stay reserved for outages and rejoins.
+	a.events("session_open", map[string]any{"session_id": t.ID(), "device_id": id, "transport": path, "kind": "adb"})
 	a.mu.Lock()
 	a.tunnels[t] = struct{}{}
 	a.mu.Unlock()
@@ -388,6 +392,7 @@ func (a *desktopAgent) serveADB(conn net.Conn, id, lan string, params initiatorP
 	a.mu.Lock()
 	delete(a.tunnels, t)
 	a.mu.Unlock()
+	a.events("session_close", map[string]any{"session_id": t.ID(), "device_id": id, "reason": t.endReason()})
 	switch why := t.PeerReason(); why {
 	case "":
 	case "session_expired":

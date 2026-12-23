@@ -309,3 +309,27 @@ func TestNoPathEventsOnNormalClose(t *testing.T) {
 		}
 	}
 }
+
+// The desktop reports which path a session starts on (issue #14): a
+// session_open with the transport and the tunnel id the device also uses,
+// and a session_close when adb disconnects. No path event is emitted for a
+// healthy start.
+func TestDesktopSessionOpenReportsTransport(t *testing.T) {
+	w := startPathWorld(t, defaultTunnelTimes)
+	open := w.desk.wait(t, "session_open", 5*time.Second)
+	devOpen := w.dev.wait(t, "session_open", 5*time.Second)
+	if open["transport"] == nil || open["transport"] == "" || open["kind"] != "adb" {
+		t.Fatalf("desktop session_open %v", open)
+	}
+	if open["session_id"] != devOpen["session_id"] || open["transport"] != devOpen["transport"] {
+		t.Fatalf("desktop session_open %v does not match device %v", open, devOpen)
+	}
+	if e := w.desk.find("path_up"); e != nil {
+		t.Fatalf("path_up on a healthy start: %v", e)
+	}
+	w.local.Close()
+	cl := w.desk.wait(t, "session_close", 5*time.Second)
+	if cl["session_id"] != open["session_id"] || cl["reason"] != "closed" {
+		t.Fatalf("desktop session_close %v", cl)
+	}
+}
